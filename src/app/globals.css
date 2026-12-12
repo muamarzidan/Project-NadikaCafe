@@ -1,0 +1,352 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand Tokens — NADIKA Moody 35mm Editorial Dusk (Golden Sunset Warmth) */
+  --nadika-brick: #a83226;
+  --nadika-night: #0d1b2a;
+  --nadika-dusk: #1a2228;
+  --nadika-amber: #d98a42;
+  --nadika-forest: #263325;
+  --nadika-cream: #f4efe6;
+  --nadika-muted: #b9b2a6;
+
+  /* Warm Sunset & Roasted Wood Extension Tokens */
+  --nadika-espresso: #1d1410;
+  --nadika-umber: #2c1e17;
+  --nadika-gold: #e5a052;
+
+  /* Dynamic Sky Scroll Transition Variables (driven by GSAP ScrollTrigger) */
+  --sky-bg: #322118;
+  --sky-glow: rgba(217, 138, 66, 0.24);
+}
+
+@theme inline {
+  --color-nadika-brick: var(--nadika-brick);
+  --color-nadika-night: var(--nadika-night);
+  --color-nadika-dusk: var(--nadika-dusk);
+  --color-nadika-amber: var(--nadika-amber);
+  --color-nadika-forest: var(--nadika-forest);
+  --color-nadika-cream: var(--nadika-cream);
+  --color-nadika-muted: var(--nadika-muted);
+  --color-nadika-espresso: var(--nadika-espresso);
+  --color-nadika-umber: var(--nadika-umber);
+  --color-nadika-gold: var(--nadika-gold);
+
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-hand: var(--font-caveat), cursive;
+}
+
+/* Base Document */
+html {
+  background-color: var(--nadika-espresso);
+  color: var(--nadika-cream);
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  background-color: var(--nadika-espresso);
+  color: var(--nadika-cream);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fluid Full-Width Container — scales smoothly with viewport without max-w caps */
+.nadika-container {
+  width: 100%;
+  padding-inline: clamp(1.25rem, 5vw, 5.5rem);
+}
+
+/* Ensure crisp pointer cursor on all interactive controls */
+button:not(:disabled),
+[role="button"],
+select,
+label:has(input[type="radio"]) {
+  cursor: pointer;
+}
+
+::selection {
+  background-color: rgba(168, 50, 38, 0.85);
+  color: var(--nadika-cream);
+}
+
+/* Hide scrollbars cleanly for horizontal editorial filmstrip */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle 35mm Film Grain Overlay (prevents gradient banding & adds analog warmth) */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='nadikaGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23nadikaGrain)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+/* Warm Editorial Glassmorphism (navbar, audio control, floating actions) */
+.nadika-glass {
+  background-color: rgba(29, 20, 16, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(244, 239, 230, 0.12);
+}
+
+/* Primary Button Organic Cloud-Wave Hover Sweep (Brick Red -> Sunset Gold) */
+.btn-nadika-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--nadika-brick);
+  color: var(--nadika-cream);
+  transition: color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-nadika-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-nadika-primary .cloud-sweep-mist {
+  transform: translate3d(-108%, 0, 0);
+  transition: transform 820ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.btn-nadika-primary .cloud-sweep-main {
+  transform: translate3d(-104%, 0, 0);
+  transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1) 55ms;
+  will-change: transform;
+}
+
+/* Guard hover sweep for pointer devices to prevent sticky hover on touch screens */
+@media (hover: hover) {
+  .btn-nadika-primary:hover {
+    color: var(--nadika-espresso);
+  }
+
+  .btn-nadika-primary:hover .cloud-sweep-mist {
+    transform: translate3d(-4%, 0, 0);
+  }
+
+  .btn-nadika-primary:hover .cloud-sweep-main {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+/* Editorial Left-to-Right Hairline Link Underline */
+.nav-link-underline {
+  position: relative;
+}
+
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--nadika-amber), var(--nadika-gold));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-underline[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .nav-link-underline:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Dynamic Sky Transition Surface — warm golden sunset to twilight espresso */
+.sky-transition-surface {
+  background-color: var(--sky-bg);
+  background-image: radial-gradient(
+      ellipse 80% 52% at 75% 18%,
+      var(--sky-glow),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 15% 85%,
+      rgba(13, 27, 42, 0.22),
+      transparent 72%
+    );
+  transition: background-color 80ms linear;
+}
+
+/* Custom Map Styling: Warm Earthy Dusk until interacted */
+.nadika-map-frame {
+  filter: grayscale(26%) sepia(24%) contrast(1.03) brightness(0.84)
+    hue-rotate(-6deg);
+  transition: filter 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nadika-map-container:hover .nadika-map-frame,
+.nadika-map-container:focus-within .nadika-map-frame {
+  filter: grayscale(0%) sepia(0%) contrast(1) brightness(1) hue-rotate(0deg);
+}
+
+/* Drifting Hill Mist Keyframes (GPU-only transform) */
+@keyframes mistDriftLeft {
+  0% {
+    transform: translate3d(-4%, 0, 0);
+  }
+  50% {
+    transform: translate3d(4%, -4px, 0);
+  }
+  100% {
+    transform: translate3d(-4%, 0, 0);
+  }
+}
+
+@keyframes mistDriftRight {
+  0% {
+    transform: translate3d(5%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-5%, 5px, 0);
+  }
+  100% {
+    transform: translate3d(5%, 0, 0);
+  }
+}
+
+/* Drifting Dusk Clouds Keyframes for Footer & Section Accents (GPU-only transform) */
+@keyframes cloudDriftSlow {
+  0% {
+    transform: translate3d(-8%, 0, 0);
+  }
+  50% {
+    transform: translate3d(8%, -4px, 0);
+  }
+  100% {
+    transform: translate3d(-8%, 0, 0);
+  }
+}
+
+@keyframes cloudDriftMid {
+  0% {
+    transform: translate3d(7%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-7%, 5px, 0);
+  }
+  100% {
+    transform: translate3d(7%, 0, 0);
+  }
+}
+
+@keyframes cloudDriftAcross {
+  0% {
+    transform: translate3d(-14%, 0, 0);
+  }
+  50% {
+    transform: translate3d(14%, -3px, 0);
+  }
+  100% {
+    transform: translate3d(-14%, 0, 0);
+  }
+}
+
+.animate-mist-slow {
+  animation: mistDriftLeft 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mist-reverse {
+  animation: mistDriftRight 34s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-cloud-slow {
+  animation: cloudDriftSlow 38s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-cloud-mid {
+  animation: cloudDriftMid 30s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-cloud-across {
+  animation: cloudDriftAcross 46s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Smooth 4-bar Vertical Music Equalizer Animation */
+@keyframes soundWaveBar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-sound-bar-1 {
+  animation: soundWaveBar 1.05s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+.animate-sound-bar-2 {
+  animation: soundWaveBar 0.82s ease-in-out 0.16s infinite;
+  transform-origin: bottom;
+}
+
+.animate-sound-bar-3 {
+  animation: soundWaveBar 1.18s ease-in-out 0.32s infinite;
+  transform-origin: bottom;
+}
+
+.animate-sound-bar-4 {
+  animation: soundWaveBar 0.92s ease-in-out 0.48s infinite;
+  transform-origin: bottom;
+}
+
+/* Respect Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  .animate-mist-slow,
+  .animate-mist-reverse,
+  .animate-cloud-slow,
+  .animate-cloud-mid,
+  .animate-cloud-across,
+  .animate-sound-bar-1,
+  .animate-sound-bar-2,
+  .animate-sound-bar-3,
+  .animate-sound-bar-4 {
+    animation: none !important;
+  }
+
+  .btn-nadika-primary .cloud-sweep-mist,
+  .btn-nadika-primary .cloud-sweep-main {
+    transition-duration: 180ms;
+  }
+}

@@ -1,0 +1,231 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  Check,
+  Clock,
+  Compass,
+  Copy,
+  MapPin,
+  Navigation,
+} from "lucide-react";
+
+import { NADIKA_CONFIG } from "@/config/nadika";
+import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
+
+
+gsap.registerPlugin(ScrollTrigger);
+
+export function LocationSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const ctx = gsap.context(() => {
+        gsap.from("[data-location-reveal]", {
+          y: 26,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.12,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 78%",
+            once: true,
+          },
+        });
+      }, section);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  const handleCopyAddress = async () => {
+    const address = NADIKA_CONFIG.location.fullAddress;
+    try {
+      await navigator.clipboard.writeText(address);
+    } catch {
+      const textArea = document.createElement("textarea");
+      textArea.value = address;
+      textArea.style.position = "fixed";
+      textArea.style.opacity = "0";
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textArea);
+    }
+
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2600);
+  };
+
+  return (
+    <section
+      id="lokasi"
+      ref={sectionRef}
+      className="relative overflow-hidden bg-gradient-to-b from-[#1D1613] via-[#212B20] to-[#1B1512] py-24 text-[#F4EFE6] sm:py-32"
+    >
+      {/* Subtle organic botanical & warm sunset ambient glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-0 h-[360px] w-[520px] rounded-full bg-[#263325]/50 blur-[120px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-0 h-[280px] w-[420px] rounded-full bg-[#D98A42]/10 blur-[110px]"
+      />
+
+      <div className="nadika-container relative z-10">
+        <div data-location-reveal className="max-w-2xl">
+          <p className="text-xs font-medium tracking-[0.2em] text-[#E5A052] uppercase">
+            04 &bull; Lokasi &amp; Panduan Rute
+          </p>
+          <h2 className="mt-3 font-serif text-3xl leading-[1.15] font-medium tracking-[-0.02em] text-[#F4EFE6] sm:text-4xl lg:text-[2.9rem]">
+            Naik ke Dandenong Ranges
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-[#D2C7B9] sm:text-[15px]">
+            Terletak di kawasan hijau Olinda, Dandenong Ranges, Melbourne. Di
+            peta online, lokasi kami juga dikenal dengan nama{" "}
+            <span className="text-[#F4EFE6]">
+              {NADIKA_CONFIG.brand.mapAlias}
+            </span>
+            .
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-12 lg:gap-8">
+          {/* Left Column: Styled Interactive Google Maps Embed */}
+          <div data-location-reveal className="lg:col-span-7">
+            <div className="nadika-map-container relative h-[360px] w-full overflow-hidden rounded-2xl border border-[#F4EFE6]/14 bg-[#1D1613] sm:h-[460px] lg:h-full lg:min-h-[480px]">
+              <iframe
+                title="Peta Lokasi NADIKA Coffee & Eatery — Dandenong Ranges, Olinda, Melbourne"
+                src={NADIKA_CONFIG.location.googleMapsEmbedUrl}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="nadika-map-frame h-full w-full border-0"
+                allowFullScreen
+              />
+
+              <div className="pointer-events-none absolute top-4 left-4 rounded-full border border-[#F4EFE6]/16 bg-[#1D1410]/82 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-[#F4EFE6] backdrop-blur-md">
+                {NADIKA_CONFIG.brand.mapAlias}
+              </div>
+              <div className="pointer-events-none absolute bottom-4 left-4 hidden rounded-full border border-[#F4EFE6]/14 bg-[#1D1410]/78 px-3 py-1 text-[11px] text-[#D2C7B9] backdrop-blur-md sm:block">
+                Arahkan kursor ke peta untuk warna penuh
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Visit Info Card */}
+          <div
+            data-location-reveal
+            className="flex flex-col justify-between rounded-2xl border border-[#F4EFE6]/14 bg-gradient-to-b from-[#263325]/82 to-[#221814]/95 p-6 sm:p-8 lg:col-span-5"
+          >
+            <div className="space-y-6">
+              {/* Address block with inline Copy Icon right after Jawa Tengah 52273 */}
+              <div>
+                <div className="flex items-center gap-2 text-xs font-medium tracking-[0.16em] text-[#E5A052] uppercase">
+                  <MapPin className="h-4 w-4" strokeWidth={1.5} />
+                  <span>Alamat Lengkap</span>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#F4EFE6]/92 sm:text-[15px]">
+                  {NADIKA_CONFIG.location.fullAddress}
+                  <button
+                    type="button"
+                    onClick={handleCopyAddress}
+                    aria-label={copied ? "Alamat tersalin" : "Salin alamat"}
+                    title={copied ? "Alamat tersalin" : "Salin alamat"}
+                    className="-my-2 -mr-2 ml-0.5 inline-flex h-11 w-11 translate-y-[1px] cursor-pointer items-center justify-center rounded-full text-[#D2C7B9] align-middle transition-colors hover:bg-[#F4EFE6]/10 hover:text-[#E5A052]"
+                  >
+                    {copied ? (
+                      <Check
+                        className="h-4 w-4 text-[#E5A052]"
+                        strokeWidth={1.75}
+                      />
+                    ) : (
+                      <Copy className="h-4 w-4" strokeWidth={1.5} />
+                    )}
+                  </button>
+                </p>
+              </div>
+
+              <div className="h-px bg-[#F4EFE6]/12" />
+
+              {/* Daily Opening Hours */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-xs font-medium tracking-[0.16em] text-[#E5A052] uppercase">
+                  <Clock className="h-4 w-4" strokeWidth={1.5} />
+                  <span>Jam Operasional</span>
+                </div>
+                <div className="rounded-xl border border-[#F4EFE6]/12 bg-[#1D1410]/45 p-4">
+                  <p className="font-serif text-xl text-[#F4EFE6]">
+                    {NADIKA_CONFIG.brand.openingHours.daysLabel}
+                  </p>
+                  <p className="mt-1 text-xs text-[#D2C7B9] sm:text-sm">
+                    {NADIKA_CONFIG.brand.openingHours.hoursLabel}
+                  </p>
+                </div>
+              </div>
+
+              <div className="h-px bg-[#F4EFE6]/12" />
+
+              {/* Route landmark note */}
+              <div>
+                <div className="flex items-center gap-2 text-xs font-medium tracking-[0.16em] text-[#E5A052] uppercase">
+                  <Compass className="h-4 w-4" strokeWidth={1.5} />
+                  <span>Patokan Rute Melbourne</span>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#D2C7B9]">
+                  {NADIKA_CONFIG.location.routeNote}
+                </p>
+              </div>
+            </div>
+
+            {/* Primary Directions CTA with organic cloud-wave hover */}
+            <div className="mt-8 pt-2">
+              <a
+                href={NADIKA_CONFIG.location.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-nadika-primary inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 py-4 text-sm font-semibold"
+              >
+                <CloudSweepLayer />
+                <Navigation
+                  className="relative z-10 h-4 w-4"
+                  strokeWidth={1.5}
+                />
+                <span className="relative z-10">Buka Rute di Google Maps</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Copy toast notification */}
+      <div
+        suppressHydrationWarning
+        role="status"
+        aria-live="polite"
+        className={`fixed bottom-20 left-1/2 z-50 -translate-x-1/2 transition-all duration-300 md:bottom-8 ${
+          copied
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-4 opacity-0"
+        }`}
+      >
+        <div className="nadika-glass inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#F4EFE6] shadow-lg shadow-black/30">
+          <Check className="h-3.5 w-3.5 text-[#E5A052]" strokeWidth={1.5} />
+          <span>Alamat tersalin</span>
+        </div>
+      </div>
+    </section>
+  );
+};
