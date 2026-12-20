@@ -18,6 +18,7 @@ import {
 import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
 import { LightboxModal } from "@/components/ui/LightboxModal";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { triggerTactileRipple } from "@/lib/motion";
 
 
 type MoodFilter = "semua" | GalleryMood;
@@ -166,7 +167,7 @@ export function GalleryMasonryView() {
                   />
 
                   {/* Top-left Number + Category pill */}
-                  <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/16 bg-[#1D1410]/70 px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-[#F4EFE6]/92 uppercase backdrop-blur-sm">
+                  <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/16 bg-[#1D1410]/70 px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-[#F4EFE6]/92 uppercase tabular-nums backdrop-blur-sm">
                     <span className="text-[#E5A052]">
                       {String(index + 1).padStart(2, "0")}
                     </span>
@@ -183,7 +184,7 @@ export function GalleryMasonryView() {
 
                   {/* Bottom minimal time bar */}
                   <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-4 py-3.5">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.12em] text-[#F4EFE6]/90">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.12em] text-[#F4EFE6]/90 tabular-nums">
                       <Clock
                         className="h-3.5 w-3.5 text-[#E5A052]"
                         strokeWidth={1.5}
@@ -224,6 +225,7 @@ export function GalleryMasonryView() {
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onPointerDown={triggerTactileRipple}
               className="btn-nadika-primary inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold"
             >
               <CloudSweepLayer />

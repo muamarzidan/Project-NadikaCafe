@@ -6,6 +6,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { NADIKA_CONFIG } from "@/config/nadika";
 import { SafeImage } from "@/components/ui/SafeImage";
+import {
+  bindBidirectionalClipReveal,
+  bindBidirectionalReveal,
+} from "@/lib/motion";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -53,39 +57,13 @@ export function AtmosphereSection() {
             ease: "none",
           });
 
-        gsap.from("[data-story-fade]", {
-          y: 24,
-          opacity: 0,
-          duration: 0.85,
-          stagger: 0.1,
-          ease: "power2.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 75%",
-            once: true,
-          },
+        bindBidirectionalReveal(section, "[data-story-fade]", {
+          duration: 0.56,
+          stagger: 0.06,
         });
 
-        // Subtle editorial clip-path photo curtain reveal (Delta Cafés style)
-        gsap.fromTo(
-          "[data-photo-curtain]",
-          { clipPath: "inset(14% 0% 0% 0%)", scale: 1.05, opacity: 0.85 },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            scale: 1,
-            opacity: 1,
-            duration: 1.05,
-            stagger: 0.16,
-            ease: "power3.out",
-            clearProps: "clipPath,transform",
-            scrollTrigger: {
-              trigger: section,
-              start: "top 72%",
-              once: true,
-            },
-          }
-        );
+        // Bidirectional editorial clip-path photo curtain reveal
+        bindBidirectionalClipReveal(section, "[data-photo-curtain]");
 
         if (mainPhotoRef.current) {
           gsap.to(mainPhotoRef.current, {
@@ -241,7 +219,7 @@ export function AtmosphereSection() {
                 <div className="overflow-hidden rounded-2xl border-4 border-[#2B1D16] bg-[#2B1D16] shadow-2xl shadow-black/45">
                   <div
                     data-photo-curtain
-                    className="relative aspect-[16/11] w-full overflow-hidden rounded-xl border border-[#F4EFE6]/12"
+                    className="relative aspect-[16/11] w-full overflow-hidden rounded-xl"
                   >
                     <SafeImage
                       src="/images/terrace-cup-day.jpg"
@@ -271,7 +249,7 @@ export function AtmosphereSection() {
                 <h3 className="font-serif text-2xl text-[#F4EFE6]">
                   {pillar.title}
                 </h3>
-                <span className="text-xs tracking-widest text-[#E5A052]/85">
+                <span className="text-xs tracking-widest text-[#E5A052]/85 tabular-nums">
                   0{index + 1}
                 </span>
               </div>

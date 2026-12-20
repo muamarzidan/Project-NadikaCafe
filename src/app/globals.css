@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
+
   /* Brand Tokens — NADIKA Moody 35mm Editorial Dusk (Golden Sunset Warmth) */
   --nadika-brick: #a83226;
   --nadika-night: #0d1b2a;
@@ -37,11 +39,55 @@
   --font-hand: var(--font-caveat), cursive;
 }
 
-/* Base Document */
+/* Base Document & Seamless Brand Scrollbar */
 html {
   background-color: var(--nadika-espresso);
   color: var(--nadika-cream);
   scroll-behavior: auto;
+  overflow-x: clip;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nadika-brick) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-button:single-button,
+::-webkit-scrollbar-button:start:decrement,
+::-webkit-scrollbar-button:end:increment {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    var(--nadika-brick) 0%,
+    var(--nadika-gold) 100%
+  );
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background 200ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    var(--nadika-amber) 0%,
+    var(--nadika-cream) 100%
+  );
+  border: 1.5px solid transparent;
+  background-clip: content-box;
 }
 
 html.lenis,
@@ -62,8 +108,30 @@ body {
   color: var(--nadika-cream);
   font-family: var(--font-jakarta), system-ui, sans-serif;
   overflow-x: clip;
+  caret-color: var(--nadika-gold);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--nadika-gold);
+}
+
+:focus-visible {
+  outline: 2px solid var(--nadika-gold);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 /* Fluid Full-Width Container — scales smoothly with viewport without max-w caps */
@@ -94,16 +162,16 @@ label:has(input[type="radio"]) {
   display: none;
 }
 
-/* Subtle 35mm Film Grain Overlay (prevents gradient banding & adds analog warmth) */
+/* Subtle 35mm Film Grain Overlay (pre-baked tileable PNG — zero SVG filter repaint cost) */
 .film-grain-overlay {
   position: fixed;
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='nadikaGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23nadikaGrain)'/%3E%3C/svg%3E");
+  opacity: 0.032;
+  background-image: url("/images/film-grain.png");
   background-repeat: repeat;
-  background-size: 220px 220px;
+  background-size: 128px 128px;
 }
 
 /* Warm Editorial Glassmorphism (navbar, audio control, floating actions) */
@@ -126,7 +194,57 @@ label:has(input[type="radio"]) {
 }
 
 .btn-nadika-primary:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+/* Tactile Pointerdown Ripple */
+.btn-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 5;
+  background: rgba(244, 239, 230, 0.28);
+  background: color-mix(in srgb, currentColor 24%, transparent);
+  transform: translate(-50%, -50%) scale(0);
+  animation: btnRippleAnim 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes btnRippleAnim {
+  to {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* 3-Stage Success SVG Checkmark Draw */
+@keyframes successStrokeDraw {
+  from {
+    stroke-dashoffset: var(--stroke-len, 166);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.success-check__ring {
+  --stroke-len: 166;
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+}
+
+.success-check__tick {
+  --stroke-len: 48;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+}
+
+.is-celebrating .success-check__ring {
+  animation: successStrokeDraw 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.is-celebrating .success-check__tick {
+  animation: successStrokeDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) 240ms
+    forwards;
 }
 
 .btn-nadika-primary .cloud-sweep-mist {
@@ -348,5 +466,11 @@ label:has(input[type="radio"]) {
   .btn-nadika-primary .cloud-sweep-mist,
   .btn-nadika-primary .cloud-sweep-main {
     transition-duration: 180ms;
+  }
+
+  .is-celebrating .success-check__ring,
+  .is-celebrating .success-check__tick {
+    animation: none !important;
+    stroke-dashoffset: 0;
   }
 }

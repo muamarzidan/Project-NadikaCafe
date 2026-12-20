@@ -28,6 +28,7 @@ import {
   type MenuItem,
 } from "@/config/nadika";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { bindBidirectionalReveal } from "@/lib/motion";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -160,7 +161,7 @@ export function MenuSection() {
     }
   };
 
-  // Section scroll-triggered editorial entrance (once)
+  // Section scroll-triggered bidirectional editorial entrance
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
@@ -168,18 +169,9 @@ export function MenuSection() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
-        gsap.from("[data-menu-reveal]", {
-          y: 26,
-          opacity: 0,
-          duration: 0.85,
-          stagger: 0.1,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 78%",
-            once: true,
-          },
+        bindBidirectionalReveal(section, "[data-menu-reveal]", {
+          duration: 0.56,
+          stagger: 0.07,
         });
       }, section);
 
@@ -361,7 +353,7 @@ export function MenuSection() {
           <h2 className="mt-3 font-serif text-3xl leading-[1.14] font-medium tracking-[-0.02em] text-[#1D1410] sm:text-4xl lg:text-[2.9rem]">
             Pilihan seduhan dan dapur hangat untuk sore di Nadika
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#3B2E26]/78 sm:text-[15px]">
+          <p className="mt-3 max-w-[64ch] text-sm leading-relaxed text-[#3B2E26]/82 sm:text-[15px]">
             Diracik sederhana dengan rasa yang jelas — dari kopi harian, minuman
             segar berlapis, sampai makanan rumahan hangat.
           </p>
@@ -373,7 +365,7 @@ export function MenuSection() {
         <div className="mt-10 grid gap-6 lg:mt-12 lg:grid-cols-12 lg:items-start lg:gap-x-10 lg:gap-y-6 xl:gap-x-14">
           {/* 1. Filter Tabs Bar (Top on mobile; Right-column Top on desktop) */}
           <div className="flex flex-wrap items-center justify-between gap-4 lg:col-span-7 lg:col-start-6 lg:row-start-1">
-            <span className="hidden text-xs font-medium tracking-[0.14em] text-[#3B2E26]/60 uppercase sm:inline">
+            <span className="hidden text-xs font-medium tracking-[0.14em] text-[#3B2E26]/78 uppercase tabular-nums sm:inline">
               {String(filteredItems.length).padStart(2, "0")} Pilihan
             </span>
 
@@ -405,10 +397,10 @@ export function MenuSection() {
                     type="button"
                     aria-selected={isActive}
                     onClick={() => handleCategoryChange(cat.id)}
-                    className={`relative z-10 cursor-pointer whitespace-nowrap rounded-full px-4 py-2 text-[10px] font-semibold tracking-wide transition-colors duration-200 sm:px-5 sm:text-[13px] ${
+                    className={`relative z-10 inline-flex min-h-[40px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold tracking-wide transition-colors duration-200 sm:min-h-[42px] sm:px-5 sm:text-[13px] ${
                       isActive
                         ? "text-[#F4EFE6]"
-                        : "text-[#2C1E17]/75 hover:text-[#1D1410]"
+                        : "text-[#2C1E17]/80 hover:text-[#1D1410]"
                     }`}
                   >
                     {cat.label}
@@ -465,7 +457,7 @@ export function MenuSection() {
                   )}
 
                   {/* Subtle top-left editorial index & category pill */}
-                  <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/18 bg-[#1D1410]/72 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-[#F4EFE6] uppercase backdrop-blur-sm">
+                  <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/18 bg-[#1D1410]/72 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-[#F4EFE6] uppercase tabular-nums backdrop-blur-sm">
                     <span className="text-[#E5A052]">
                       {String(activeItemGlobalIndex + 1).padStart(2, "0")}
                     </span>
@@ -558,7 +550,7 @@ export function MenuSection() {
                     onClick={() => setSelectedId(item.id)}
                     className={`group flex cursor-pointer flex-col overflow-hidden rounded-xl border text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A83226] sm:rounded-2xl ${
                       isSelected
-                        ? "border-[#A83226] bg-[#FAF7F2] ring-2 ring-[#A83226]/25 shadow-md shadow-[#2C1E17]/10"
+                        ? "border-[#A83226] bg-[#FAF7F2] ring-1 ring-[#A83226]/30"
                         : "border-[#2C1E17]/12 bg-[#EFE7DA]/85 hover:border-[#A83226]/45 hover:bg-[#FAF7F2]"
                     }`}
                   >
@@ -585,7 +577,7 @@ export function MenuSection() {
 
                       {/* Active subtle dot + number pill */}
                       <span
-                        className={`absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider backdrop-blur-sm transition-colors ${
+                        className={`absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider tabular-nums backdrop-blur-sm transition-colors ${
                           isSelected
                             ? "bg-[#A83226] text-[#F4EFE6]"
                             : "bg-[#1D1410]/65 text-[#F4EFE6]/85"
@@ -595,12 +587,12 @@ export function MenuSection() {
                       </span>
                     </div>
 
-                    <div className="flex flex-1 flex-col p-2 sm:px-3 py-2.5">
-                      <span className="text-[8px] font-semibold tracking-[0.12em] text-[#A83226]/85 uppercase sm:text-[9px]">
+                    <div className="flex flex-1 flex-col p-2.5 sm:px-3 sm:py-2.5">
+                      <span className="text-[10px] font-semibold tracking-[0.1em] text-[#A83226] uppercase">
                         {item.categoryLabel}
                       </span>
                       <span
-                        className={`line-clamp-2 font-serif text-xs leading-snug font-medium transition-colors sm:text-lg ${
+                        className={`mt-0.5 line-clamp-2 font-serif text-xs leading-snug font-medium transition-colors sm:text-lg ${
                           isSelected
                             ? "text-[#A83226]"
                             : "text-[#1D1410] group-hover:text-[#A83226]"
@@ -617,7 +609,7 @@ export function MenuSection() {
             {/* Automatic Editorial Pagination (renders cleanly once a category exceeds 6 items) */}
             {totalPages > 1 && (
               <div className="mt-6 flex items-center justify-between border-t border-[#2C1E17]/12 pt-5">
-                <span className="text-xs font-medium tracking-[0.14em] text-[#3B2E26]/65 uppercase">
+                <span className="text-xs font-medium tracking-[0.14em] text-[#3B2E26]/75 uppercase tabular-nums">
                   Halaman {String(safePage).padStart(2, "0")} /{" "}
                   {String(totalPages).padStart(2, "0")}
                 </span>
@@ -628,7 +620,7 @@ export function MenuSection() {
                     onClick={() => handlePageChange(safePage - 1)}
                     disabled={safePage <= 1}
                     aria-label="Halaman menu sebelumnya"
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#2C1E17]/18 text-[#1D1410] transition-colors hover:border-[#A83226] hover:text-[#A83226] disabled:cursor-not-allowed disabled:opacity-35"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#2C1E17]/18 text-[#1D1410] transition-colors hover:border-[#A83226] hover:text-[#A83226] disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
                   </button>
@@ -644,10 +636,10 @@ export function MenuSection() {
                           onClick={() => handlePageChange(pageNum)}
                           aria-label={`Halaman ${pageNum}`}
                           aria-current={isCurrent ? "page" : undefined}
-                          className={`h-8 min-w-8 cursor-pointer rounded-full px-2.5 text-xs font-semibold transition-colors ${
+                          className={`h-11 min-w-11 cursor-pointer rounded-full px-3 text-xs font-semibold tabular-nums transition-colors ${
                             isCurrent
                               ? "bg-[#A83226] text-[#F4EFE6]"
-                              : "border border-[#2C1E17]/15 text-[#2C1E17]/75 hover:border-[#A83226]/50 hover:text-[#A83226]"
+                              : "border border-[#2C1E17]/15 text-[#2C1E17]/80 hover:border-[#A83226]/50 hover:text-[#A83226]"
                           }`}
                         >
                           {String(pageNum).padStart(2, "0")}
@@ -661,7 +653,7 @@ export function MenuSection() {
                     onClick={() => handlePageChange(safePage + 1)}
                     disabled={safePage >= totalPages}
                     aria-label="Halaman menu berikutnya"
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#2C1E17]/18 text-[#1D1410] transition-colors hover:border-[#A83226] hover:text-[#A83226] disabled:cursor-not-allowed disabled:opacity-35"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#2C1E17]/18 text-[#1D1410] transition-colors hover:border-[#A83226] hover:text-[#A83226] disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
                   </button>

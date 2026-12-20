@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { MapPin, Menu, MessageCircle, X } from "lucide-react";
 
@@ -10,15 +10,23 @@ import { AmbienceAudioToggle } from "@/components/layout/AmbienceAudioToggle";
 import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { triggerTactileRipple, useFocusTrap } from "@/lib/motion";
 
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
+  const drawerRef = useRef<HTMLDivElement>(null);
   const { scrollTo, stopScroll, startScroll } = useSmoothScroll();
   const pathname = usePathname();
   const router = useRouter();
+
+  const closeMobileMenu = useCallback(() => {
+    setMobileOpen(false);
+  }, []);
+
+  useFocusTrap(drawerRef, mobileOpen, closeMobileMenu);
 
   useEffect(() => {
     const onScroll = () => {
@@ -114,7 +122,7 @@ export function Navbar() {
               type="button"
               onClick={() => handleNavClick("#hero")}
               aria-label="Kembali ke beranda — NADIKA Coffee & Eatery"
-              className="relative flex cursor-pointer items-center gap-3 focus:outline-none"
+              className="relative flex cursor-pointer items-center gap-3 rounded-lg"
             >
               <div className="relative h-10 w-10 sm:h-11 sm:w-11">
                 <SafeImage
@@ -165,6 +173,7 @@ export function Navbar() {
                 href={whatsappReserveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onPointerDown={triggerTactileRipple}
                 className="btn-nadika-primary inline-flex cursor-pointer items-center gap-2 rounded-full px-4.5 py-2.5 text-xs font-semibold tracking-wide"
               >
                 <CloudSweepLayer />
@@ -195,8 +204,13 @@ export function Navbar() {
 
       {/* Mobile Fullscreen Editorial Drawer (Warm Espresso Dusk) */}
       <div
+        ref={drawerRef}
+        role="dialog"
+        aria-modal={mobileOpen ? "true" : undefined}
+        aria-label="Menu navigasi seluler"
         suppressHydrationWarning
         aria-hidden={!mobileOpen}
+        inert={!mobileOpen ? true : undefined}
         className={`fixed inset-0 z-50 flex flex-col justify-between bg-[#1A1310] px-6 py-7 transition-all duration-500 md:hidden ${
           mobileOpen
             ? "pointer-events-auto opacity-100"

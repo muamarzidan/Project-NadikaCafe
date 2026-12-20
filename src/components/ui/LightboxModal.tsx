@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import type { GalleryItem } from "@/config/nadika";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { useFocusTrap } from "@/lib/motion";
 
 
 interface LightboxModalProps {
@@ -23,7 +24,10 @@ export function LightboxModal({
   onChangeIndex,
 }: LightboxModalProps) {
   const { stopScroll, startScroll } = useSmoothScroll();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const isOpen = activeIndex !== null && items[activeIndex] !== undefined;
+
+  useFocusTrap(dialogRef, isOpen, onClose);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -31,9 +35,7 @@ export function LightboxModal({
     stopScroll();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      } else if (event.key === "ArrowLeft" && activeIndex !== null) {
+      if (event.key === "ArrowLeft" && activeIndex !== null) {
         onChangeIndex((activeIndex - 1 + items.length) % items.length);
       } else if (event.key === "ArrowRight" && activeIndex !== null) {
         onChangeIndex((activeIndex + 1) % items.length);
@@ -49,7 +51,6 @@ export function LightboxModal({
     isOpen,
     activeIndex,
     items.length,
-    onClose,
     onChangeIndex,
     stopScroll,
     startScroll,
@@ -63,6 +64,7 @@ export function LightboxModal({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={`Galeri foto ${String(activeIndex + 1).padStart(2, "0")} — ${current.moodLabel}`}
@@ -75,7 +77,7 @@ export function LightboxModal({
       >
         {/* Minimal Top Bar: Number, Category, Time */}
         <div className="flex items-center justify-between text-xs tracking-widest text-[#D2C7B9] uppercase">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 tabular-nums">
             <span className="font-semibold text-[#E5A052]">
               {String(activeIndex + 1).padStart(2, "0")} /{" "}
               {String(items.length).padStart(2, "0")}

@@ -5,6 +5,7 @@ import { MapPin, MessageCircle } from "lucide-react";
 
 import { NADIKA_CONFIG, buildWhatsAppUrl } from "@/config/nadika";
 import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
+import { triggerTactileRipple } from "@/lib/motion";
 
 
 export function MobileQuickBar() {
@@ -68,6 +69,7 @@ export function MobileQuickBar() {
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onPointerDown={triggerTactileRipple}
           className="btn-nadika-primary inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-2.5 text-xs font-semibold"
         >
           <CloudSweepLayer />

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowRight, MapPin } from "lucide-react";
 
 import { NADIKA_CONFIG } from "@/config/nadika";
@@ -9,6 +10,10 @@ import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
 import { MistOverlay } from "@/components/ui/MistOverlay";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { triggerTactileRipple } from "@/lib/motion";
+
+
+gsap.registerPlugin(ScrollTrigger);
 
 
 export function HeroSection() {
@@ -31,24 +36,64 @@ export function HeroSection() {
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
-        gsap.from("[data-hero-line]", {
-          yPercent: 108,
-          opacity: 0,
-          duration: 0.95,
-          stagger: 0.14,
-          ease: "power3.out",
-          clearProps: "transform",
-        });
+        const heroLines = gsap.utils.toArray<HTMLElement>("[data-hero-line]");
+        const heroReveals = gsap.utils.toArray<HTMLElement>("[data-hero-reveal]");
 
-        gsap.from("[data-hero-reveal]", {
-          y: 22,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.1,
-          delay: 0.12,
-          ease: "power3.out",
-          clearProps: "transform",
-        });
+        gsap.fromTo(
+          heroLines,
+          { yPercent: 108, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.56,
+            stagger: 0.08,
+            ease: "power3.out",
+            overwrite: "auto",
+            clearProps: "transform",
+          }
+        );
+
+        gsap.fromTo(
+          heroReveals,
+          { y: 16, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.46,
+            stagger: 0.06,
+            delay: 0.08,
+            ease: "power3.out",
+            overwrite: "auto",
+            clearProps: "transform",
+          }
+        );
+
+        if (heroLines.length > 0) {
+          ScrollTrigger.create({
+            trigger: section,
+            start: "top 80%",
+            end: "bottom 10%",
+            onEnterBack: () => {
+              gsap.fromTo(
+                heroLines,
+                { yPercent: -85, opacity: 0 },
+                {
+                  yPercent: 0,
+                  opacity: 1,
+                  duration: 0.48,
+                  stagger: 0.05,
+                  ease: "power3.out",
+                  overwrite: "auto",
+                  clearProps: "transform",
+                }
+              );
+            },
+            onLeave: () => {
+              gsap.killTweensOf(heroLines);
+              gsap.set(heroLines, { yPercent: -85, opacity: 0 });
+            },
+          });
+        }
 
         gsap.to("[data-hero-bg]", {
           scale: 1.07,
@@ -197,6 +242,7 @@ export function HeroSection() {
             <button
               type="button"
               onClick={() => scrollTo("#lokasi", -72)}
+              onPointerDown={triggerTactileRipple}
               className="btn-nadika-primary inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold"
             >
               <CloudSweepLayer />
@@ -207,7 +253,8 @@ export function HeroSection() {
             <button
               type="button"
               onClick={() => scrollTo("#menu", -72)}
-              className="group inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#F4EFE6]/38 bg-[#1D1410]/40 px-6 py-3.5 text-sm font-medium text-[#F4EFE6] backdrop-blur-sm transition-colors duration-300 hover:border-[#E5A052] hover:bg-[#1D1410]/60 hover:text-[#E5A052]"
+              onPointerDown={triggerTactileRipple}
+              className="group relative inline-flex cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-full border border-[#F4EFE6]/38 bg-[#1D1410]/40 px-6 py-3.5 text-sm font-medium text-[#F4EFE6] backdrop-blur-sm transition-all duration-200 hover:border-[#E5A052] hover:bg-[#1D1410]/60 hover:text-[#E5A052] active:scale-[0.97]"
             >
               <span>Lihat Menu</span>
               <ArrowRight

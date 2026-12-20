@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+  AlertCircle,
   Check,
   Clock,
   Compass,
@@ -14,13 +15,17 @@ import {
 
 import { NADIKA_CONFIG } from "@/config/nadika";
 import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
+import { bindBidirectionalReveal, triggerTactileRipple } from "@/lib/motion";
 
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function LocationSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [copied, setCopied] = useState(false);
+  const toastTimerRef = useRef<number | null>(null);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "success" | "error">(
+    "idle"
+  );
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -29,45 +34,56 @@ export function LocationSection() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
-        gsap.from("[data-location-reveal]", {
-          y: 26,
-          opacity: 0,
-          duration: 0.85,
-          stagger: 0.12,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 78%",
-            once: true,
-          },
+        bindBidirectionalReveal(section, "[data-location-reveal]", {
+          duration: 0.56,
+          stagger: 0.08,
         });
       }, section);
 
       return () => ctx.revert();
     });
 
-    return () => mm.revert();
+    return () => {
+      mm.revert();
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
   }, []);
 
   const handleCopyAddress = async () => {
     const address = NADIKA_CONFIG.location.fullAddress;
+    let didCopy = false;
+
     try {
       await navigator.clipboard.writeText(address);
+      didCopy = true;
     } catch {
-      const textArea = document.createElement("textarea");
-      textArea.value = address;
-      textArea.style.position = "fixed";
-      textArea.style.opacity = "0";
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textArea);
+      try {
+        const textArea = document.createElement("textarea");
+        textArea.value = address;
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        textArea.select();
+        didCopy = document.execCommand("copy");
+        document.body.removeChild(textArea);
+      } catch {
+        didCopy = false;
+      }
     }
 
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2600);
+    setCopyStatus(didCopy ? "success" : "error");
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(
+      () => setCopyStatus("idle"),
+      didCopy ? 2800 : 4800
+    );
   };
+
+  const copied = copyStatus === "success";
 
   return (
     <section
@@ -160,17 +176,17 @@ export function LocationSection() {
 
               <div className="h-px bg-[#F4EFE6]/12" />
 
-              {/* Daily Opening Hours */}
-              <div className="space-y-3">
+              {/* Daily Opening Hours (clean editorial block without nested card border) */}
+              <div className="space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-medium tracking-[0.16em] text-[#E5A052] uppercase">
                   <Clock className="h-4 w-4" strokeWidth={1.5} />
                   <span>Jam Operasional</span>
                 </div>
-                <div className="rounded-xl border border-[#F4EFE6]/12 bg-[#1D1410]/45 p-4">
+                <div className="pt-0.5">
                   <p className="font-serif text-xl text-[#F4EFE6]">
                     {NADIKA_CONFIG.brand.openingHours.daysLabel}
                   </p>
-                  <p className="mt-1 text-xs text-[#D2C7B9] sm:text-sm">
+                  <p className="mt-1 text-xs text-[#D2C7B9] tabular-nums sm:text-sm">
                     {NADIKA_CONFIG.brand.openingHours.hoursLabel}
                   </p>
                 </div>
@@ -196,6 +212,7 @@ export function LocationSection() {
                 href={NADIKA_CONFIG.location.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onPointerDown={triggerTactileRipple}
                 className="btn-nadika-primary inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 py-4 text-sm font-semibold"
               >
                 <CloudSweepLayer />
@@ -210,20 +227,44 @@ export function LocationSection() {
         </div>
       </div>
 
-      {/* Copy toast notification */}
+      {/* Copy feedback toast notification (problem + recovery when clipboard is blocked) */}
       <div
         suppressHydrationWarning
-        role="status"
-        aria-live="polite"
-        className={`fixed bottom-20 left-1/2 z-50 -translate-x-1/2 transition-all duration-300 md:bottom-8 ${
-          copied
+        role={copyStatus === "error" ? "alert" : "status"}
+        aria-live={copyStatus === "error" ? "assertive" : "polite"}
+        className={`fixed bottom-20 left-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 transition-all duration-300 md:bottom-8 md:w-auto ${
+          copyStatus !== "idle"
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-4 opacity-0"
         }`}
       >
-        <div className="nadika-glass inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[#F4EFE6] shadow-lg shadow-black/30">
-          <Check className="h-3.5 w-3.5 text-[#E5A052]" strokeWidth={1.5} />
-          <span>Alamat tersalin</span>
+        <div
+          className={`nadika-glass inline-flex items-center gap-2.5 rounded-2xl px-4 py-2.5 text-xs font-medium text-[#F4EFE6] shadow-lg shadow-black/30 sm:rounded-full ${
+            copyStatus === "error"
+              ? "border-[#E06C5A]/70"
+              : "border-[#E5A052]/45"
+          }`}
+        >
+          {copyStatus === "error" ? (
+            <>
+              <AlertCircle
+                className="h-4 w-4 shrink-0 text-[#F28B7D]"
+                strokeWidth={1.6}
+              />
+              <span>
+                Browser memblokir salin otomatis. Blok teks alamat lalu salin
+                manual, atau tekan Buka Rute di Google Maps.
+              </span>
+            </>
+          ) : (
+            <>
+              <Check
+                className="h-3.5 w-3.5 shrink-0 text-[#E5A052]"
+                strokeWidth={1.75}
+              />
+              <span>Alamat Dandenong Ranges tersalin ke clipboard</span>
+            </>
+          )}
         </div>
       </div>
     </section>

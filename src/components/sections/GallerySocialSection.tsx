@@ -20,6 +20,7 @@ import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
 import { LightboxModal } from "@/components/ui/LightboxModal";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { bindBidirectionalReveal, triggerTactileRipple } from "@/lib/motion";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -36,7 +37,7 @@ function TikTokIcon({ className = "h-6 w-6" }: { className?: string; }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -83,7 +84,7 @@ export function GallerySocialSection() {
     return () => window.removeEventListener("resize", updateRailMetrics);
   }, [updateRailMetrics]);
 
-  // Editorial staggered scroll entrance
+  // Editorial bidirectional staggered scroll entrance
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
@@ -91,18 +92,9 @@ export function GallerySocialSection() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
-        gsap.from("[data-gallery-reveal]", {
-          y: 26,
-          opacity: 0,
-          duration: 0.85,
-          stagger: 0.1,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 78%",
-            once: true,
-          },
+        bindBidirectionalReveal(section, "[data-gallery-reveal]", {
+          duration: 0.56,
+          stagger: 0.07,
         });
       }, section);
 
@@ -273,7 +265,7 @@ export function GallerySocialSection() {
               />
 
               {/* Top pill: Number + Category only */}
-              <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/16 bg-[#1D1410]/68 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-[#F4EFE6]/92 uppercase backdrop-blur-sm">
+              <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-[#F4EFE6]/16 bg-[#1D1410]/68 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-[#F4EFE6]/92 uppercase tabular-nums backdrop-blur-sm">
                 <span className="text-[#E5A052]">
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -285,7 +277,7 @@ export function GallerySocialSection() {
 
               {/* Bottom bar: Time + Expand Icon only (no title, no caption, no area) */}
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 p-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F4EFE6]/14 bg-[#1D1410]/60 px-3 py-1 text-xs font-medium tracking-[0.12em] text-[#F4EFE6]/90 backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F4EFE6]/14 bg-[#1D1410]/60 px-3 py-1 text-xs font-medium tracking-[0.12em] text-[#F4EFE6]/90 tabular-nums backdrop-blur-sm">
                   <Clock
                     className="h-3.5 w-3.5 text-[#E5A052]"
                     strokeWidth={1.5}
@@ -327,7 +319,10 @@ export function GallerySocialSection() {
                 Jelajahi arsip foto Senja serta Kopi &amp; Minuman di Dandenong
                 Ranges, Melbourne.
               </p>
-              <span className="btn-nadika-primary mt-6 inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold tracking-wide">
+              <span
+                onPointerDown={triggerTactileRipple}
+                className="btn-nadika-primary mt-6 inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold tracking-wide"
+              >
                 <CloudSweepLayer />
                 <span className="relative z-10">Jelajahi</span>
                 <ArrowRight

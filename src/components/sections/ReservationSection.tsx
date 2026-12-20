@@ -3,11 +3,25 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Check, ChevronDown, Clock, MessageCircle, Users } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  Clock,
+  Loader2,
+  MessageCircle,
+  Users,
+} from "lucide-react";
 
 import { NADIKA_CONFIG, buildWhatsAppUrl } from "@/config/nadika";
 import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
 import { SafeImage } from "@/components/ui/SafeImage";
+import {
+  bindBidirectionalReveal,
+  triggerCelebrationBurst,
+  triggerTactileRipple,
+} from "@/lib/motion";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -43,9 +57,18 @@ export function ReservationSection() {
     "16.00 AEST (Golden Hour)"
   );
   const [timeDropdownOpen, setTimeDropdownOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitState, setSubmitState] = useState<
+    | { status: "idle"; url: string; message: string; }
+    | { status: "success"; url: string; message: string; }
+    | { status: "blocked"; url: string; message: string; }
+  >({ status: "idle", url: "", message: "" });
+  const [toastVisible, setToastVisible] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -54,24 +77,21 @@ export function ReservationSection() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
-        gsap.from("[data-reservation-reveal]", {
-          y: 30,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 72%",
-            once: true,
-          },
+        bindBidirectionalReveal(section, "[data-reservation-reveal]", {
+          duration: 0.6,
+          stagger: 0.08,
         });
       }, section);
 
       return () => ctx.revert();
     });
 
-    return () => mm.revert();
+    return () => {
+      mm.revert();
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -100,8 +120,9 @@ export function ReservationSection() {
     };
   }, [timeDropdownOpen]);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
 
     const trimmedName = name.trim() || "Pengunjung Nadika";
     const lines =
@@ -118,7 +139,46 @@ export function ReservationSection() {
           ];
 
     const url = buildWhatsAppUrl(lines.join("\n"));
-    window.open(url, "_blank", "noopener,noreferrer");
+
+    // Stage 1: Crisp preparation & tactile loading feedback
+    setIsSubmitting(true);
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    await new Promise((resolve) =>
+      window.setTimeout(resolve, prefersReduced ? 60 : 340)
+    );
+
+    const popup = window.open(url, "_blank", "noopener,noreferrer");
+    setIsSubmitting(false);
+
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+
+    if (popup) {
+      // Stage 2 & 3: Celebration burst + SVG checkmark draw + accessible toast
+      setSubmitState({
+        status: "success",
+        url,
+        message: `Pesan untuk ${trimmedName} (${guests}, ${arrivalTime}) sudah dibuka di WhatsApp.`,
+      });
+      triggerCelebrationBurst(submitBtnRef.current);
+    } else {
+      // Explicit problem + concrete recovery step when browser blocks popup
+      setSubmitState({
+        status: "blocked",
+        url,
+        message:
+          "Tab WhatsApp tertahan pemblokir pop-up browser. Izinkan pop-up atau klik tombol Buka WhatsApp Langsung di bawah.",
+      });
+    }
+
+    setToastVisible(true);
+    toastTimerRef.current = window.setTimeout(
+      () => setToastVisible(false),
+      popup ? 4400 : 6000
+    );
   };
 
   return (
@@ -149,10 +209,10 @@ export function ReservationSection() {
       />
 
       <div className="nadika-container relative z-10">
-        {/* Fluid 2-Column Editorial Reservation Card */}
+        {/* Fluid 2-Column Editorial Reservation Card (single hairline elevation) */}
         <div
           data-reservation-reveal
-          className="rounded-3xl border border-[#F4EFE6]/14 bg-[#1E1511]/86 p-6 shadow-2xl shadow-black/45 backdrop-blur-md sm:p-10 lg:p-12"
+          className="rounded-3xl border border-[#F4EFE6]/16 bg-[#1E1511]/88 p-6 backdrop-blur-md sm:p-10 lg:p-12"
         >
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             {/* Left column: Editorial copy & hours */}
@@ -249,7 +309,7 @@ export function ReservationSection() {
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder="Contoh: Raka / Nadia"
-                    className="mt-2.5 w-full rounded-xl border border-[#F4EFE6]/16 bg-[#2A1D17]/80 px-4 py-3 text-sm text-[#F4EFE6] placeholder:text-[#D2C7B9]/45 focus:border-[#E5A052] focus:outline-none"
+                    className="mt-2.5 w-full rounded-xl border border-[#F4EFE6]/16 bg-[#2A1D17]/80 px-4 py-3 text-sm text-[#F4EFE6] placeholder:text-[#D2C7B9]/65 focus:border-[#E5A052] focus:outline-none"
                   />
                 </div>
 
@@ -357,22 +417,130 @@ export function ReservationSection() {
                 </div>
               </div>
 
-              {/* Submit button with organic cloud-wave hover */}
+              {/* Submit button with tactile ripple, loading state & 3-stage celebration */}
               <div className="pt-2">
                 <button
+                  ref={submitBtnRef}
                   type="submit"
-                  className="btn-nadika-primary inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 py-4 text-sm font-semibold"
+                  disabled={isSubmitting}
+                  aria-busy={isSubmitting}
+                  onPointerDown={triggerTactileRipple}
+                  className="btn-nadika-primary inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 py-4 text-sm font-semibold disabled:cursor-wait disabled:opacity-85"
                 >
                   <CloudSweepLayer />
-                  <MessageCircle
-                    className="relative z-10 h-4 w-4"
-                    strokeWidth={1.5}
-                  />
-                  <span className="relative z-10">Kirim ke WhatsApp</span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2
+                        className="relative z-10 h-4 w-4 animate-spin"
+                        strokeWidth={1.75}
+                      />
+                      <span className="relative z-10">
+                        Menyiapkan pesan WhatsApp...
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle
+                        className="relative z-10 h-4 w-4"
+                        strokeWidth={1.5}
+                      />
+                      <span className="relative z-10">Kirim ke WhatsApp</span>
+                    </>
+                  )}
                 </button>
+
+                {/* Stage 2: Animated SVG Checkmark Draw / Popup-Blocked Recovery Banner */}
+                {submitState.status !== "idle" && (
+                  <div
+                    className={`mt-4 flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
+                      submitState.status === "success"
+                        ? "is-celebrating border-[#E5A052]/40 bg-[#281C15]/90"
+                        : "border-[#E06C5A]/55 bg-[#2A1714]/90"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      {submitState.status === "success" ? (
+                        <svg
+                          viewBox="0 0 52 52"
+                          fill="none"
+                          aria-hidden="true"
+                          className="mt-0.5 h-7 w-7 shrink-0 text-[#E5A052]"
+                        >
+                          <circle
+                            cx="26"
+                            cy="26"
+                            r="23"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            className="success-check__ring"
+                          />
+                          <path
+                            d="M15 27.5L22.5 35L37 19"
+                            stroke="currentColor"
+                            strokeWidth="2.75"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="success-check__tick"
+                          />
+                        </svg>
+                      ) : (
+                        <AlertCircle
+                          className="mt-0.5 h-5 w-5 shrink-0 text-[#F28B7D]"
+                          strokeWidth={1.6}
+                        />
+                      )}
+                      <p className="text-xs leading-relaxed text-[#F4EFE6]/90 sm:text-[13px]">
+                        {submitState.message}
+                      </p>
+                    </div>
+
+                    <a
+                      href={submitState.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#E5A052]/50 bg-[#1D1410]/70 px-4 py-2 text-xs font-semibold text-[#E5A052] transition-colors hover:border-[#E5A052] hover:bg-[#E5A052] hover:text-[#1D1410]"
+                    >
+                      <span>Buka WhatsApp Langsung</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    </a>
+                  </div>
+                )}
               </div>
             </form>
           </div>
+        </div>
+      </div>
+
+      {/* Stage 3: Accessible Toast Feedback */}
+      <div
+        suppressHydrationWarning
+        role={submitState.status === "blocked" ? "alert" : "status"}
+        aria-live={submitState.status === "blocked" ? "assertive" : "polite"}
+        className={`fixed bottom-20 left-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 transition-all duration-300 md:right-6 md:bottom-8 md:left-auto md:translate-x-0 ${
+          toastVisible && submitState.status !== "idle"
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-4 opacity-0"
+        }`}
+      >
+        <div
+          className={`nadika-glass flex items-start gap-2.5 rounded-2xl px-4 py-3 text-xs leading-relaxed font-medium text-[#F4EFE6] shadow-lg shadow-black/35 ${
+            submitState.status === "blocked"
+              ? "border-[#E06C5A]/70"
+              : "border-[#E5A052]/55"
+          }`}
+        >
+          {submitState.status === "blocked" ? (
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#F28B7D]"
+              strokeWidth={1.6}
+            />
+          ) : (
+            <Check
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#E5A052]"
+              strokeWidth={1.75}
+            />
+          )}
+          <span>{submitState.message}</span>
         </div>
       </div>
     </section>

@@ -33,22 +33,34 @@ export function useSmoothScroll() {
 
 export function SmoothScrollProvider({ children }: { children: ReactNode; }) {
   const lenisRef = useRef<Lenis | null>(null);
+  const prevOverflowRef = useRef<string | null>(null);
+  const prevPaddingRightRef = useRef<string | null>(null);
+  const scrollLockedRef = useRef(false);
 
   useEffect(() => {
+    const refreshScrollTrigger = () => {
+      ScrollTrigger.refresh();
+    };
+
+    window.addEventListener("load", refreshScrollTrigger);
+    void document.fonts?.ready.then(refreshScrollTrigger);
+
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     if (prefersReducedMotion) {
-      return;
+      return () => {
+        window.removeEventListener("load", refreshScrollTrigger);
+      };
     }
 
     const lenis = new Lenis({
       autoRaf: false,
-      lerp: 0.085,
+      lerp: 0.14,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 1.05,
+      touchMultiplier: 1.4,
     });
 
     lenisRef.current = lenis;
@@ -66,13 +78,11 @@ export function SmoothScrollProvider({ children }: { children: ReactNode; }) {
     gsap.ticker.add(tickerUpdate);
     gsap.ticker.lagSmoothing(0);
 
-    const handleResize = () => {
-      ScrollTrigger.refresh();
-    };
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", refreshScrollTrigger, { passive: true });
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("load", refreshScrollTrigger);
+      window.removeEventListener("resize", refreshScrollTrigger);
       gsap.ticker.remove(tickerUpdate);
       lenis.off("scroll", handleScroll);
       lenis.destroy();
@@ -84,10 +94,26 @@ export function SmoothScrollProvider({ children }: { children: ReactNode; }) {
     (target: string | number | HTMLElement, offset = -72) => {
       const lenis = lenisRef.current;
 
+      const resolveElement = (selector: string): HTMLElement | null => {
+        if (selector.startsWith("#")) {
+          let rawId = selector.slice(1);
+          try {
+            rawId = decodeURIComponent(rawId);
+          } catch {
+            return null;
+          }
+          return document.getElementById(rawId);
+        }
+        return document.querySelector<HTMLElement>(selector);
+      };
+
+      const resolvedTarget =
+        typeof target === "string" ? resolveElement(target) ?? target : target;
+
       if (lenis) {
-        lenis.scrollTo(target, {
+        lenis.scrollTo(resolvedTarget, {
           offset,
-          duration: 1.15,
+          duration: 0.85,
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         });
         return;
@@ -95,29 +121,41 @@ export function SmoothScrollProvider({ children }: { children: ReactNode; }) {
 
       if (typeof target === "number") {
         window.scrollTo({ top: target, behavior: "auto" });
-      } else if (typeof target === "string") {
-        const el = document.querySelector(target);
-        if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY + offset;
-          window.scrollTo({ top, behavior: "auto" });
-        }
-      } else if (target instanceof HTMLElement) {
+      } else if (resolvedTarget instanceof HTMLElement) {
         const top =
-          target.getBoundingClientRect().top + window.scrollY + offset;
-        window.scrollTo({ top, behavior: "auto" });
+          resolvedTarget.getBoundingClientRect().top + window.scrollY + offset;
+        window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
       }
     },
     []
   );
 
   const stopScroll = useCallback(() => {
+    if (scrollLockedRef.current) return;
+    scrollLockedRef.current = true;
+    prevOverflowRef.current = document.body.style.overflow;
+    prevPaddingRightRef.current = document.body.style.paddingRight;
+
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) {
+      const currentPad =
+        parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+      document.body.style.paddingRight = `${currentPad + scrollbarWidth}px`;
+    }
+
     lenisRef.current?.stop();
     document.body.style.overflow = "hidden";
   }, []);
 
   const startScroll = useCallback(() => {
+    if (!scrollLockedRef.current) return;
+    scrollLockedRef.current = false;
     lenisRef.current?.start();
-    document.body.style.overflow = "";
+    document.body.style.overflow = prevOverflowRef.current ?? "";
+    document.body.style.paddingRight = prevPaddingRightRef.current ?? "";
+    prevOverflowRef.current = null;
+    prevPaddingRightRef.current = null;
   }, []);
 
   return (
