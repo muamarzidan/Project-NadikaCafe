@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Caveat, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { ContextualCursor } from "@/components/motion/ContextualCursor";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { NADIKA_CONFIG } from "@/config/nadika";
 import "./globals.css";
@@ -129,6 +130,8 @@ export default function RootLayout({
         <SmoothScrollProvider>
           {/* 1.5px warm sunset reading progress hairline at top of viewport */}
           <ScrollProgressBar />
+          {/* S13 Desktop-only contextual magnetic pill cursor */}
+          <ContextualCursor />
           {/* Fixed 35mm analog film grain texture */}
           <div
             className="film-grain-overlay"

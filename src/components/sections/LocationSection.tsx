@@ -10,6 +10,7 @@ import {
   Compass,
   Copy,
   MapPin,
+  Mountain,
   Navigation,
 } from "lucide-react";
 
@@ -88,6 +89,7 @@ export function LocationSection() {
   return (
     <section
       id="lokasi"
+      data-band="forest"
       ref={sectionRef}
       className="relative overflow-hidden bg-gradient-to-b from-[#1D1613] via-[#212B20] to-[#1B1512] py-24 text-[#F4EFE6] sm:py-32"
     >
@@ -104,10 +106,13 @@ export function LocationSection() {
       <div className="nadika-container relative z-10">
         <div data-location-reveal className="max-w-2xl">
           <p className="text-xs font-medium tracking-[0.2em] text-[#E5A052] uppercase">
-            04 &bull; Lokasi &amp; Panduan Rute
+            Lokasi &amp; Panduan Rute
           </p>
-          <h2 className="mt-3 font-serif text-3xl leading-[1.15] font-medium tracking-[-0.02em] text-[#F4EFE6] sm:text-4xl lg:text-[2.9rem]">
-            Naik ke Dandenong Ranges
+          <h2 className="type-h2 mt-3 font-serif font-medium text-[#F4EFE6]">
+            Naik ke{" "}
+            <em className="type-italic-accent text-[#F5C582]">
+              Dandenong Ranges
+            </em>
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#D2C7B9] sm:text-[15px]">
             Terletak di kawasan hijau Olinda, Dandenong Ranges, Melbourne. Di
@@ -117,6 +122,19 @@ export function LocationSection() {
             </span>
             .
           </p>
+          <div className="mt-5 inline-flex flex-wrap items-center gap-3 text-xs font-medium tracking-[0.12em] text-[#D2C7B9]/88 uppercase tabular-nums">
+            <span className="inline-flex items-center gap-1.5 text-[#E5A052]">
+              <Mountain className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <span>~540m mdpl</span>
+            </span>
+            <span aria-hidden="true" className="text-[#F4EFE6]/25">
+              &bull;
+            </span>
+            <span>
+              {NADIKA_CONFIG.location.coordinates.lat},{" "}
+              {NADIKA_CONFIG.location.coordinates.lng}
+            </span>
+          </div>
         </div>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-12 lg:gap-8">

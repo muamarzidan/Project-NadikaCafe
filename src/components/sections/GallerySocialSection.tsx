@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -20,7 +21,11 @@ import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
 import { LightboxModal } from "@/components/ui/LightboxModal";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SafeImage } from "@/components/ui/SafeImage";
-import { bindBidirectionalReveal, triggerTactileRipple } from "@/lib/motion";
+import {
+  bindBidirectionalReveal,
+  navigateWithTransition,
+  triggerTactileRipple,
+} from "@/lib/motion";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -49,8 +54,10 @@ function TikTokIcon({ className = "h-6 w-6" }: { className?: string; }) {
 };
 
 export function GallerySocialSection() {
+  const router = useRouter();
   const sectionRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
+  const railProgressRef = useRef<HTMLDivElement>(null);
   const dragStateRef = useRef({
     isDown: false,
     startX: 0,
@@ -72,10 +79,17 @@ export function GallerySocialSection() {
     if (maxScroll <= 0) {
       setCanScrollLeft(false);
       setCanScrollRight(false);
+      if (railProgressRef.current) {
+        railProgressRef.current.style.transform = "scaleX(1)";
+      }
       return;
     }
     setCanScrollLeft(rail.scrollLeft > 12);
     setCanScrollRight(rail.scrollLeft < maxScroll - 12);
+    if (railProgressRef.current) {
+      const ratio = Math.min(1, Math.max(0.08, rail.scrollLeft / maxScroll));
+      railProgressRef.current.style.transform = `scaleX(${ratio})`;
+    }
   }, []);
 
   useEffect(() => {
@@ -153,6 +167,7 @@ export function GallerySocialSection() {
   return (
     <section
       id="galeri"
+      data-band="dusk"
       ref={sectionRef}
       className="relative overflow-hidden bg-gradient-to-b from-[#211612] via-[#2A1C15] to-[#1D1613] py-24 text-[#F4EFE6] sm:py-32"
     >
@@ -178,10 +193,13 @@ export function GallerySocialSection() {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-xl">
             <p className="text-xs font-medium tracking-[0.2em] text-[#E5A052] uppercase">
-              03 &bull; Galeri &amp; Sudut Foto
+              Galeri &amp; Sudut Foto
             </p>
-            <h2 className="mt-3 font-serif text-3xl leading-[1.15] font-medium tracking-[-0.02em] text-[#F4EFE6] sm:text-4xl lg:text-[2.9rem]">
-              Sudut tenang di Dandenong Ranges
+            <h2 className="type-h2 mt-3 font-serif font-medium text-[#F4EFE6]">
+              Sudut tenang di{" "}
+              <em className="type-italic-accent text-[#F5C582]">
+                Dandenong Ranges
+              </em>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#D2C7B9] sm:text-[15px]">
               Geser ke kanan untuk menyusuri potret asli senja serta kopi &amp;
@@ -189,15 +207,18 @@ export function GallerySocialSection() {
             </p>
           </div>
 
-          {/* Right: Masonry page CTA + Horizontal Arrow Controls */}
-          <div className="flex items-center gap-4 justify-between sm:justify-start">
+          {/* Right: Gallery page CTA + Horizontal Arrow Controls */}
+          <div className="flex items-center justify-between gap-4 sm:justify-start">
             <Link
               href="/galeri"
+              onClick={(event) => {
+                event.preventDefault();
+                navigateWithTransition(() => router.push("/galeri"));
+              }}
               className="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#E5A052]/35 bg-[#1D1410]/50 px-4 py-2.5 text-xs font-semibold tracking-wide text-[#F4EFE6] transition-colors duration-300 hover:border-[#E5A052] hover:bg-[#D98A42] hover:text-[#1D1410]"
             >
               <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>Lihat Semua</span>
-       
             </Link>
 
             <div className="flex items-center gap-2">
@@ -245,6 +266,7 @@ export function GallerySocialSection() {
             <button
               key={item.id}
               type="button"
+              data-cursor-label="Lihat"
               onClick={() => handleCardClick(index)}
               aria-label={`Lihat foto ${String(index + 1).padStart(2, "0")} — ${item.moodLabel} (${item.timeHint})`}
               className={`group relative h-[330px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl border border-[#F4EFE6]/12 bg-[#1B1310] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A052] sm:h-[400px] lg:h-[440px] ${getFilmstripWidthClass(
@@ -291,9 +313,14 @@ export function GallerySocialSection() {
             </button>
           ))}
 
-          {/* Closing Editorial Card: Jump to Full Masonry Detail Page */}
+          {/* Closing Editorial Card: Jump to Full Gallery Detail Page */}
           <Link
             href="/galeri"
+            data-cursor-label="Jelajahi"
+            onClick={(event) => {
+              event.preventDefault();
+              navigateWithTransition(() => router.push("/galeri"));
+            }}
             className="group relative flex h-[330px] w-[76vw] shrink-0 snap-start cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[#E5A052]/30 bg-gradient-to-br from-[#352318] via-[#261913] to-[#1A120E] p-6 transition-all duration-300 hover:border-[#E5A052] sm:h-[400px] sm:w-[340px] sm:p-8 lg:h-[440px] lg:w-[370px]"
           >
             <div
@@ -333,10 +360,24 @@ export function GallerySocialSection() {
             </div>
           </Link>
         </div>
+
+        {/* Sleek GPU-only horizontal filmstrip progress hairline */}
+        <div className="nadika-container mt-4">
+          <div
+            aria-hidden="true"
+            className="h-[1.5px] w-full overflow-hidden rounded-full bg-[#F4EFE6]/12"
+          >
+            <div
+              ref={railProgressRef}
+              className="h-full w-full origin-left bg-gradient-to-r from-[#A83226] via-[#D98A42] to-[#E5A052] transition-transform duration-150 ease-out will-change-transform"
+              style={{ transform: "scaleX(0.16)" }}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Social Showcase Strip: Instagram & TikTok (Clean Icons, No Photo Thumbnails) */}
-      <div data-gallery-reveal className="nadika-container relative z-10 mt-16">
+      {/* Social Showcase Strip: Instagram & TikTok (Clean Icons + Sibling Dimming) */}
+      <div data-gallery-reveal className="nadika-container relative z-10 mt-14">
         <div className="border-t border-[#F4EFE6]/12 pt-12">
           <div className="mb-6 flex items-baseline justify-between gap-4">
             <h3 className="font-serif text-2xl text-[#F4EFE6]">
@@ -347,14 +388,14 @@ export function GallerySocialSection() {
             </span>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="sibling-dim-group grid gap-5 md:grid-cols-2">
             {NADIKA_CONFIG.contact.socials.map((social) => (
               <a
                 key={social.platform}
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-[#F4EFE6]/12 bg-[#281C16]/85 p-4 transition-all duration-300 hover:border-[#E5A052]/55 hover:bg-[#31221B] sm:gap-5 sm:p-6"
+                className="sibling-dim-item group flex cursor-pointer items-center gap-4 rounded-2xl border border-[#F4EFE6]/12 bg-[#281C16]/85 p-4 transition-all duration-300 hover:border-[#E5A052]/55 hover:bg-[#31221B] sm:gap-5 sm:p-6"
               >
                 <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:rounded-2xl border border-[#E5A052]/25 bg-[#1D1410]/75 text-[#E5A052] transition-colors duration-300 group-hover:border-[#E5A052] group-hover:bg-[#D98A42]/18 sm:h-16 sm:w-16">
                   {social.platform === "Instagram" ? (

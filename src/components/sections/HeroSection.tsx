@@ -95,17 +95,35 @@ export function HeroSection() {
           });
         }
 
-        gsap.to("[data-hero-bg]", {
-          scale: 1.07,
-          yPercent: 6,
-          ease: "none",
+        // S2 — Weighted scroll-scrubbed hero depth separation (background expands while copy lifts softly)
+        const heroScrub = gsap.timeline({
           scrollTrigger: {
             trigger: section,
             start: "top top",
             end: "bottom top",
-            scrub: 1,
+            scrub: 0.45,
           },
         });
+
+        heroScrub
+          .to(
+            "[data-hero-bg]",
+            {
+              scale: 1.12,
+              yPercent: 7,
+              ease: "none",
+            },
+            0
+          )
+          .to(
+            "[data-hero-copy]",
+            {
+              yPercent: -14,
+              opacity: 0.14,
+              ease: "none",
+            },
+            0
+          );
       }, section);
 
       return () => ctx.revert();
@@ -197,11 +215,22 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_55%_42%_at_54%_48%,rgba(229,160,82,0.16),transparent_70%)]"
       />
 
+      {/* Subtle 35mm editorial viewfinder registration corners (desktop only) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-10 inset-y-24 z-[3] hidden lg:block"
+      >
+        <span className="absolute top-0 left-0 h-5 w-5 border-t border-l border-[#F4EFE6]/22" />
+        <span className="absolute top-0 right-0 h-5 w-5 border-t border-r border-[#F4EFE6]/22" />
+        <span className="absolute bottom-0 left-0 h-5 w-5 border-b border-l border-[#F4EFE6]/22" />
+        <span className="absolute right-0 bottom-0 h-5 w-5 border-r border-b border-[#F4EFE6]/22" />
+      </div>
+
       {/* 2 drifting hill mist layers */}
       <MistOverlay />
 
       {/* Main editorial copy anchored left in fluid container */}
-      <div className="nadika-container relative z-10">
+      <div data-hero-copy className="nadika-container relative z-10 will-change-transform">
         <div className="max-w-xl lg:max-w-2xl">
           <p
             data-hero-reveal
@@ -210,14 +239,28 @@ export function HeroSection() {
             {NADIKA_CONFIG.brand.eyebrow}
           </p>
 
-          <h1 className="mt-4 font-serif text-[2.45rem] leading-[1.08] font-medium tracking-[-0.02em] text-[#F4EFE6] sm:text-5xl lg:text-[4rem]">
-            {taglineParts.map((line, index) => (
-              <span key={index} className="block overflow-hidden pb-1">
-                <span data-hero-line className="block will-change-transform">
-                  {line}
+          <h1 className="type-display mt-4 font-serif font-medium text-[#F4EFE6]">
+            {taglineParts.map((line, index) => {
+              const lowerLine = line.toLowerCase();
+              const senjaIdx = lowerLine.indexOf("senja");
+              return (
+                <span key={index} className="block overflow-hidden pb-1">
+                  <span data-hero-line className="block will-change-transform">
+                    {senjaIdx >= 0 ? (
+                      <>
+                        {line.slice(0, senjaIdx)}
+                        <em className="type-italic-accent text-[#F5C582]">
+                          {line.slice(senjaIdx, senjaIdx + 5)}
+                        </em>
+                        {line.slice(senjaIdx + 5)}
+                      </>
+                    ) : (
+                      line
+                    )}
+                  </span>
                 </span>
-              </span>
-            ))}
+              );
+            })}
           </h1>
 
           <p

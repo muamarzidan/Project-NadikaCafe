@@ -8,6 +8,7 @@ import { NADIKA_CONFIG } from "@/config/nadika";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { FooterHorizonScene } from "@/components/ui/FooterHorizonScene";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { navigateWithTransition } from "@/lib/motion";
 
 
 export function Footer() {
@@ -20,7 +21,7 @@ export function Footer() {
       scrollTo(href, -76);
       return;
     }
-    router.push(`/${href}`);
+    navigateWithTransition(() => router.push(`/${href}`));
   };
 
   return (
@@ -69,6 +70,10 @@ export function Footer() {
               <li>
                 <Link
                   href="/galeri"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    navigateWithTransition(() => router.push("/galeri"));
+                  }}
                   className="cursor-pointer text-[#F4EFE6]/82 transition-colors hover:text-[#E5A052]"
                 >
                   Arsip Galeri

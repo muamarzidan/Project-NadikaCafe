@@ -340,6 +340,7 @@ export function MenuSection() {
   return (
     <section
       id="menu"
+      data-band="cream"
       ref={sectionRef}
       onKeyDown={handleSectionKeyDown}
       className="relative bg-[#F4EFE6] pb-32 pt-20 text-[#231814] sm:pb-40 sm:pt-28"
@@ -348,10 +349,12 @@ export function MenuSection() {
         {/* Section Heading */}
         <div data-menu-reveal className="max-w-6xl">
           <p className="text-xs font-semibold tracking-[0.2em] text-[#A83226] uppercase">
-            02 &bull; Menu Nadika
+            Menu Nadika
           </p>
-          <h2 className="mt-3 font-serif text-3xl leading-[1.14] font-medium tracking-[-0.02em] text-[#1D1410] sm:text-4xl lg:text-[2.9rem]">
-            Pilihan seduhan dan dapur hangat untuk sore di Nadika
+          <h2 className="type-h2 mt-3 font-serif font-medium text-[#1D1410]">
+            Pilihan seduhan dan dapur hangat untuk{" "}
+            <em className="type-italic-accent text-[#A83226]">sore</em> di
+            Nadika
           </h2>
           <p className="mt-3 max-w-[64ch] text-sm leading-relaxed text-[#3B2E26]/82 sm:text-[15px]">
             Diracik sederhana dengan rasa yang jelas — dari kopi harian, minuman
@@ -432,7 +435,10 @@ export function MenuSection() {
                 />
 
                 {/* Large Featured Photo */}
-                <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#261A14] sm:aspect-[16/10] lg:aspect-[5/4]">
+                <div
+                  data-cursor-label="Detail"
+                  className="relative aspect-[16/11] w-full overflow-hidden bg-[#261A14] sm:aspect-[16/10] lg:aspect-[5/4]"
+                >
                   {activeItem.image ? (
                     <div
                       data-spotlight-media
@@ -533,7 +539,7 @@ export function MenuSection() {
               ref={gridRef}
               role="listbox"
               aria-label="Daftar pilihan menu Nadika"
-              className="grid grid-cols-3 gap-2.5 sm:gap-4"
+              className="sibling-dim-group grid grid-cols-3 gap-2.5 sm:gap-4"
             >
               {paginatedItems.map((item, idx) => {
                 const isSelected = activeItem?.id === item.id;
@@ -548,7 +554,7 @@ export function MenuSection() {
                     aria-selected={isSelected}
                     data-menu-thumb
                     onClick={() => setSelectedId(item.id)}
-                    className={`group flex cursor-pointer flex-col overflow-hidden rounded-xl border text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A83226] sm:rounded-2xl ${
+                    className={`sibling-dim-item group flex cursor-pointer flex-col overflow-hidden rounded-xl border text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A83226] sm:rounded-2xl ${
                       isSelected
                         ? "border-[#A83226] bg-[#FAF7F2] ring-1 ring-[#A83226]/30"
                         : "border-[#2C1E17]/12 bg-[#EFE7DA]/85 hover:border-[#A83226]/45 hover:bg-[#FAF7F2]"

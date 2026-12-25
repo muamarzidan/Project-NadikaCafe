@@ -209,19 +209,22 @@ export function ReservationSection() {
       />
 
       <div className="nadika-container relative z-10">
-        {/* Fluid 2-Column Editorial Reservation Card (single hairline elevation) */}
+        {/* Fluid 2-Column Editorial Reservation Slab (W7 Frosted Acrylic + 1px Specular Bevel) */}
         <div
           data-reservation-reveal
-          className="rounded-3xl border border-[#F4EFE6]/16 bg-[#1E1511]/88 p-6 backdrop-blur-md sm:p-10 lg:p-12"
+          className="surface-acrylic rounded-3xl p-6 sm:p-10 lg:p-12"
         >
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             {/* Left column: Editorial copy & hours */}
             <div className="lg:col-span-5">
               <p className="text-xs font-medium tracking-[0.2em] text-[#E5A052] uppercase">
-                05 &bull; Reservasi &amp; Info Promo
+                Reservasi &amp; Info Promo
               </p>
-              <h2 className="mt-3 font-serif text-3xl leading-[1.14] font-medium tracking-[-0.02em] text-[#F4EFE6] sm:text-4xl lg:text-[2.65rem]">
-                Amankan kursi soremu sebelum matahari turun
+              <h2 className="type-h2 mt-3 font-serif font-medium text-[#F4EFE6]">
+                Amankan kursi soremu sebelum{" "}
+                <em className="type-italic-accent text-[#F5C582]">
+                  matahari turun
+                </em>
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#D2C7B9] sm:text-[15px]">
                 Mau duduk bareng teman, keluarga, atau pasangan sambil menikmati
@@ -294,8 +297,8 @@ export function ReservationSection() {
                 </div>
               </fieldset>
 
-              {/* Name + Custom Editorial Arrival Time Dropdown */}
-              <div className="grid gap-5 sm:grid-cols-2">
+              {/* Name + Architectural Underline Arrival Time Dropdown (W7 Form Archetype) */}
+              <div className="grid gap-6 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="nadika-guest-name"
@@ -309,11 +312,11 @@ export function ReservationSection() {
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder="Contoh: Raka / Nadia"
-                    className="mt-2.5 w-full rounded-xl border border-[#F4EFE6]/16 bg-[#2A1D17]/80 px-4 py-3 text-sm text-[#F4EFE6] placeholder:text-[#D2C7B9]/65 focus:border-[#E5A052] focus:outline-none"
+                    className="input-architectural mt-2 text-sm placeholder:text-[#D2C7B9]/65"
                   />
                 </div>
 
-                {/* Custom Dropdown with Editorial Chevron Icon */}
+                {/* Custom Architectural Underline Dropdown */}
                 <div ref={dropdownRef} className="relative">
                   <span
                     id="nadika-arrival-label"
@@ -328,15 +331,12 @@ export function ReservationSection() {
 
                   <button
                     type="button"
+                    data-open={timeDropdownOpen ? "true" : "false"}
                     aria-haspopup="listbox"
                     aria-expanded={timeDropdownOpen}
                     aria-labelledby="nadika-arrival-label"
                     onClick={() => setTimeDropdownOpen((prev) => !prev)}
-                    className={`mt-2.5 flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm text-[#F4EFE6] transition-colors ${
-                      timeDropdownOpen
-                        ? "border-[#E5A052] bg-[#2D1F18]"
-                        : "border-[#F4EFE6]/16 bg-[#2A1D17]/80 hover:border-[#F4EFE6]/32"
-                    }`}
+                    className="input-architectural mt-2 flex cursor-pointer items-center justify-between gap-3 text-left text-sm"
                   >
                     <span className="truncate">{arrivalTime}</span>
                     <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F4EFE6]/8 text-[#E5A052]">

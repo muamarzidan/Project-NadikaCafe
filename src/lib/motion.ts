@@ -155,6 +155,64 @@ export function bindBidirectionalClipReveal(
 };
 
 /**
+ * Optical 35mm lens rack-focus reveal (S7):
+ * Pulls imagery smoothly from subtle film blur into crisp focus as user scrolls.
+ */
+export function bindOpticalRackFocus(
+  targets: gsap.TweenTarget
+) {
+  const list = gsap.utils.toArray<HTMLElement>(targets);
+  if (list.length === 0) return;
+
+  list.forEach((el) => {
+    gsap.fromTo(
+      el,
+      { filter: "blur(9px)", scale: 1.045, opacity: 0.58 },
+      {
+        filter: "blur(0px)",
+        scale: 1,
+        opacity: 1,
+        ease: "none",
+        clearProps: "filter",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 92%",
+          end: "top 44%",
+          scrub: 0.35,
+        },
+      }
+    );
+  });
+};
+
+/**
+ * Progressive-enhancement View Transitions API wrapper (S15).
+ * Runs immediate fallback if unsupported or prefers-reduced-motion is active.
+ */
+export function navigateWithTransition(navigate: () => void) {
+  if (typeof document === "undefined") {
+    navigate();
+    return;
+  }
+
+  const prefersReduced = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  const docWithVT = document as Document & {
+    startViewTransition?: (callback: () => void) => void;
+  };
+
+  if (prefersReduced || typeof docWithVT.startViewTransition !== "function") {
+    navigate();
+    return;
+  }
+
+  docWithVT.startViewTransition(() => {
+    navigate();
+  });
+};
+
+/**
  * Tactile adaptive ripple spawned on pointerdown (respects reduced motion).
  */
 export function triggerTactileRipple(

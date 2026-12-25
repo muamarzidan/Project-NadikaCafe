@@ -7,10 +7,15 @@ import { MapPin, Menu, MessageCircle, X } from "lucide-react";
 import { NADIKA_CONFIG, buildWhatsAppUrl } from "@/config/nadika";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { AmbienceAudioToggle } from "@/components/layout/AmbienceAudioToggle";
+import { LiveMelbourneStatus } from "@/components/layout/LiveMelbourneStatus";
 import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SafeImage } from "@/components/ui/SafeImage";
-import { triggerTactileRipple, useFocusTrap } from "@/lib/motion";
+import {
+  navigateWithTransition,
+  triggerTactileRipple,
+  useFocusTrap,
+} from "@/lib/motion";
 
 
 export function Navbar() {
@@ -90,10 +95,10 @@ export function Navbar() {
       return;
     }
     if (href === "#hero") {
-      router.push("/");
+      navigateWithTransition(() => router.push("/"));
       return;
     }
-    router.push(`/${href}`);
+    navigateWithTransition(() => router.push(`/${href}`));
   };
 
   const whatsappReserveUrl = buildWhatsAppUrl(
@@ -117,33 +122,38 @@ export function Navbar() {
                 : "rounded-full border border-transparent bg-transparent px-0 py-1"
             }`}
           >
-            {/* Left: White Nadika Logo */}
-            <button
-              type="button"
-              onClick={() => handleNavClick("#hero")}
-              aria-label="Kembali ke beranda — NADIKA Coffee & Eatery"
-              className="relative flex cursor-pointer items-center gap-3 rounded-lg"
-            >
-              <div className="relative h-10 w-10 sm:h-11 sm:w-11">
-                <SafeImage
-                  src="/images/logo-nadika-white.png"
-                  alt="NADIKA Coffee & Eatery"
-                  fill
-                  sizes="48px"
-                  priority
-                  className="object-contain object-left"
-                />
+            {/* Left: White Nadika Logo + Live Melbourne Contextual Presence (xl+) */}
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => handleNavClick("#hero")}
+                aria-label="Kembali ke beranda — NADIKA Coffee & Eatery"
+                className="relative flex cursor-pointer items-center gap-3 rounded-lg"
+              >
+                <div className="relative h-10 w-10 sm:h-11 sm:w-11">
+                  <SafeImage
+                    src="/images/logo-nadika-white.png"
+                    alt="NADIKA Coffee & Eatery"
+                    fill
+                    sizes="48px"
+                    priority
+                    className="object-contain object-left"
+                  />
+                </div>
+              </button>
+              <div className="hidden xl:flex">
+                <LiveMelbourneStatus />
               </div>
-            </button>
+            </div>
 
-            {/* Center (Desktop): Smooth scroll / cross-route anchor links with Scroll-Spy & L->R underline */}
-            <ul className="hidden items-center gap-8 md:flex lg:gap-10">
+            {/* Center (Desktop): Smooth scroll / cross-route anchor links with Scroll-Spy & Sibling Dimming */}
+            <ul className="sibling-dim-group hidden items-center gap-8 md:flex lg:gap-10">
               {NADIKA_CONFIG.navigation.map((item) => {
                 const isActive =
                   activeSection === item.href ||
                   (pathname === "/galeri" && item.href === "#galeri");
                 return (
-                  <li key={item.href}>
+                  <li key={item.href} className="sibling-dim-item">
                     <a
                       href={pathname === "/" ? item.href : `/${item.href}`}
                       data-active={isActive ? "true" : "false"}
@@ -262,6 +272,7 @@ export function Navbar() {
         </nav>
 
         <div className="space-y-4">
+          <LiveMelbourneStatus compact />
           <p className="text-xs leading-relaxed text-[#D2C7B9]">
             {NADIKA_CONFIG.brand.openingHours.combinedLabel}
           </p>

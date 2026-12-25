@@ -17,9 +17,58 @@
   --nadika-umber: #2c1e17;
   --nadika-gold: #e5a052;
 
+  /* Scoped Band Semantic Defaults (Warm Espresso Dusk) */
+  --bg-base: var(--nadika-espresso);
+  --bg-surface: #261a14;
+  --border-hairline: rgba(244, 239, 230, 0.14);
+  --border-strong: rgba(244, 239, 230, 0.28);
+  --ink-primary: var(--nadika-cream);
+  --ink-secondary: #d2c7b9;
+  --accent-primary: var(--nadika-brick);
+  --accent-highlight: var(--nadika-gold);
+
+  /* Fluid Monumental & Editorial Typography Scale (v2) */
+  --text-display: clamp(2.45rem, 5.2vw, 4.45rem);
+  --text-h2: clamp(1.9rem, 3.5vw, 3.1rem);
+  --text-statement: clamp(1.5rem, 3.05vw, 2.65rem);
+
   /* Dynamic Sky Scroll Transition Variables (driven by GSAP ScrollTrigger) */
   --sky-bg: #322118;
   --sky-glow: rgba(217, 138, 66, 0.24);
+}
+
+/* Multi-Band Scoped Tokens (WCAG-AA verified per band) */
+[data-band="dusk"] {
+  color-scheme: dark;
+  --bg-base: #211612;
+  --bg-surface: #281c16;
+  --border-hairline: rgba(244, 239, 230, 0.14);
+  --border-strong: rgba(244, 239, 230, 0.26);
+  --ink-primary: #f4efe6;
+  --ink-secondary: #d2c7b9;
+  --accent-primary: #e5a052;
+}
+
+[data-band="cream"] {
+  color-scheme: light;
+  --bg-base: #f4efe6;
+  --bg-surface: #faf7f2;
+  --border-hairline: rgba(44, 30, 23, 0.14);
+  --border-strong: rgba(44, 30, 23, 0.28);
+  --ink-primary: #1d1410;
+  --ink-secondary: #3b2e26;
+  --accent-primary: #a83226;
+}
+
+[data-band="forest"] {
+  color-scheme: dark;
+  --bg-base: #1f281e;
+  --bg-surface: #263325;
+  --border-hairline: rgba(244, 239, 230, 0.14);
+  --border-strong: rgba(244, 239, 230, 0.26);
+  --ink-primary: #f4efe6;
+  --ink-secondary: #d2c7b9;
+  --accent-primary: #e5a052;
 }
 
 @theme inline {
@@ -116,6 +165,102 @@ body {
 h1,
 h2 {
   text-wrap: balance;
+}
+
+/* Fluid Editorial Display & Section Headings */
+.type-display {
+  font-size: var(--text-display);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+}
+
+.type-h2 {
+  font-size: var(--text-h2);
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+}
+
+.type-statement {
+  font-size: var(--text-statement);
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+}
+
+/* Mixed Upright + Italic Serif Emphasis (W7 / W2 Editorial Typecraft) */
+.type-italic-accent {
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Frosted Acrylic Slab with 1px Specular Top-Edge Bevel (W7 / W5) */
+.surface-acrylic {
+  background-color: rgba(30, 21, 17, 0.8);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid rgba(244, 239, 230, 0.16);
+  box-shadow: inset 0 1px 0 rgba(244, 239, 230, 0.22);
+}
+
+/* Architectural Underline-Only Input (W7) */
+.input-architectural {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(244, 239, 230, 0.24);
+  border-radius: 0;
+  padding: 0.7rem 0.15rem;
+  color: var(--nadika-cream);
+  transition: border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.input-architectural:hover {
+  border-bottom-color: rgba(244, 239, 230, 0.48);
+}
+
+.input-architectural:focus,
+.input-architectural[data-open="true"] {
+  outline: none;
+  border-bottom-color: var(--nadika-gold);
+}
+
+/* Sibling Dimming Hover Choreography (S14 — desktop fine pointers only) */
+@media (hover: hover) and (pointer: fine) {
+  .sibling-dim-group:has(> .sibling-dim-item:hover)
+    > .sibling-dim-item:not(:hover) {
+    opacity: 0.52;
+  }
+}
+
+.sibling-dim-item {
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth Editorial View Transitions API (S15 — "/" <-> "/galeri") */
+@keyframes nadikaRouteOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes nadikaRouteIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+::view-transition-old(root) {
+  animation: nadikaRouteOut 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+::view-transition-new(root) {
+  animation: nadikaRouteIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 a {

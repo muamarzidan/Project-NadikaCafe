@@ -18,7 +18,7 @@ import {
 import { CloudSweepLayer } from "@/components/ui/CloudSweepLayer";
 import { LightboxModal } from "@/components/ui/LightboxModal";
 import { SafeImage } from "@/components/ui/SafeImage";
-import { triggerTactileRipple } from "@/lib/motion";
+import { bindOpticalRackFocus, triggerTactileRipple } from "@/lib/motion";
 
 
 type MoodFilter = "semua" | GalleryMood;
@@ -63,12 +63,15 @@ export function GalleryMasonryView() {
         {
           opacity: 1,
           y: 0,
-          duration: 0.5,
-          stagger: 0.06,
-          ease: "power2.out",
+          duration: 0.48,
+          stagger: { amount: 0.28 },
+          ease: "power3.out",
           clearProps: "transform",
         }
       );
+
+      // S7 — 35mm film lens optical rack-focus on scroll
+      bindOpticalRackFocus("[data-rack-focus]");
     }, grid);
 
     return () => ctx.revert();
@@ -92,8 +95,11 @@ export function GalleryMasonryView() {
             <p className="font-hand text-2xl text-[#E5A052]">
               {NADIKA_CONFIG.brand.hashtag}
             </p>
-            <h1 className="mt-2 font-serif text-4xl leading-[1.1] font-medium tracking-[-0.02em] text-[#F4EFE6] sm:text-5xl">
-              Arsip Langit &amp; Sudut Dandenong Ranges
+            <h1 className="type-display mt-2 font-serif font-medium text-[#F4EFE6]">
+              Arsip Langit &amp; Sudut{" "}
+              <em className="type-italic-accent text-[#F5C582]">
+                Dandenong Ranges
+              </em>
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#D2C7B9] sm:text-base">
               Seluruh potret asli dari teras kayu, kabut pepohonan Olinda, dan
@@ -145,12 +151,14 @@ export function GalleryMasonryView() {
             >
               <button
                 type="button"
+                data-cursor-label="Lihat"
                 onClick={() => setLightboxIndex(index)}
                 aria-label={`Lihat foto ${String(index + 1).padStart(2, "0")} — ${item.moodLabel} (${item.timeHint})`}
                 className="group relative block w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A052]"
               >
                 <div
-                  className={`relative w-full overflow-hidden bg-[#1A120E] ${getMasonryAspectClass(
+                  data-rack-focus
+                  className={`relative w-full overflow-hidden bg-[#1A120E] will-change-transform ${getMasonryAspectClass(
                     item.masonryAspect
                   )}`}
                 >
@@ -205,7 +213,10 @@ export function GalleryMasonryView() {
               Setinggi awan senja, Setenang sore di Nadika.
             </p>
             <h2 className="mt-1 font-serif text-2xl text-[#F4EFE6] sm:text-3xl">
-              Sampai bertemu di Cafe penuh Estetika
+              Sampai bertemu di teras kayu sebelum{" "}
+              <em className="type-italic-accent text-[#F5C582]">
+                matahari turun
+              </em>
             </h2>
             <p className="mt-2 text-sm text-[#D2C7B9]">
               {NADIKA_CONFIG.brand.openingHours.combinedLabel}
